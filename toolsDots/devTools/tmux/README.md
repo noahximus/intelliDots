@@ -18,8 +18,10 @@ cd toolsDots/devTools/tmux
 ./install.sh
 ```
 
-Installs tmux via Homebrew, stows the tracked `tmux.conf`, and clones (or
-fast-forward updates) `tpm` into `~/.tmux/plugins/tpm`.
+The root installer supplies tmux through Homebrew. The component links
+`tmux.conf`, installs or fast-forwards TPM in `~/.tmux/plugins/tpm`, and
+installs missing plugins with a temporary tmux server. Existing sessions
+keep their current settings until reloaded.
 
 ```bash
 ./install.sh --dry-run

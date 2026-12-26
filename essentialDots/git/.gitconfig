@@ -105,9 +105,7 @@
 	eol = lf
 	editor = nvim
 
-	# Use custom `.gitignore` and `.gitattributes`
 	excludesfile = ~/.gitignore_global
-	attributesfile = ~/.gitattributes
 
 	# Treat spaces before tabs and all kinds of trailing whitespace as an error
 	# [default] trailing-space: looks for spaces at the end of a line
@@ -164,9 +162,6 @@
 	tag = yellow
 	branch = green
 	remoteBranch = red
-
-[commit]
-	template = ~/.stCommitMsg
 
 [diff]
 
@@ -239,11 +234,11 @@
 ### Sourcetree specific
 [difftool "sourcetree"]
 	cmd = opendiff \"$LOCAL\" \"$REMOTE\"
-	path = 
 
 [mergetool "sourcetree"]
-	cmd = /Applications/Sourcetree.app/Contents/Resources/opendiff-w.sh \"$LOCAL\" \"$REMOTE\" -ancestor \"$BASE\" -merge \"$MERGED\"
-	trustExitCode = true
+	# Preserve the Sourcetree tool name using the Xcode FileMerge launcher.
+	cmd = opendiff \"$LOCAL\" \"$REMOTE\" -ancestor \"$BASE\" -merge \"$MERGED\" | cat
+	trustExitCode = false
 
 [pull]
 	rebase = false

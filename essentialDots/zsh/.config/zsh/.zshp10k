@@ -180,10 +180,6 @@ export GPG_TTY="$(tty)"
 # zsh-autosuggestions settings.
 ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
 
-# Load aliases if they exist.
-[ -f "${XDG_CONFIG_HOME}/zsh/.aliases" ] && . "${XDG_CONFIG_HOME}/zsh/.aliases"
-[ -f "${XDG_CONFIG_HOME}/zsh/.aliases.local" ] && . "${XDG_CONFIG_HOME}/zsh/.aliases.local"
-
 # Load / source zsh plugins.
 [[ -n "${HOMEBREW_PREFIX:-}" && -r "${HOMEBREW_PREFIX}/opt/zsh-fast-syntax-highlighting/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh" ]] && \
   . "${HOMEBREW_PREFIX}/opt/zsh-fast-syntax-highlighting/share/zsh-fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
@@ -191,9 +187,6 @@ ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=20
   . "${HOMEBREW_PREFIX}/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 # . "${XDG_DATA_HOME}/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh"
 # . "${XDG_DATA_HOME}/zsh-autosuggestions/zsh-autosuggestions.zsh"
-
-# To customize prompt, run `p10k configure` or edit ~/.config/zsh/.p10k.zsh.
-[[ ! -f ~/.config/zsh/.p10k.zsh ]] || source ~/.config/zsh/.p10k.zsh
 
 #Moved to .zshrc as it is somehow not working here
 # typeset -g POWERLEVEL9K_INSTANT_PROMPT=quiet

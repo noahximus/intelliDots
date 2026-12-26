@@ -3,16 +3,7 @@ return {
 	opts = {
 		servers = {
 			-- Custom server configurations
-			svelte = {
-				on_attach = function(client, bufnr)
-					vim.api.nvim_create_autocmd("BufWritePost", {
-						pattern = { "*.js", "*.ts" },
-						callback = function(ctx)
-							client.notify("$/onDidChangeTsOrJsFile", { uri = ctx.match })
-						end,
-					})
-				end,
-			},
+			svelte = {}, -- nvim-lspconfig supplies the JS/TS save hook
 			graphql = {
 				filetypes = { "graphql", "gql", "svelte", "typescriptreact", "javascriptreact" },
 			},

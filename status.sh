@@ -62,6 +62,12 @@ while IFS= read -r tier; do
   selected_tiers+=("${tier}")
 done < <(yq -o=json '.tiers // []' "${PROFILE_FILE}" | jq -r '.[]')
 
+# Explicit nodes supplement the tier selection (for example iTerm on air-plus).
+declare -a extra_nodes=()
+while IFS= read -r node; do
+  [[ -n "${node}" ]] && extra_nodes+=("${node}")
+done < <(yq -o=json '.nodes // []' "${PROFILE_FILE}" | jq -r '.[]')
+
 echo "Profile: ${profile_name}"
 echo "Tiers:   ${selected_tiers[*]}"
 echo
@@ -74,7 +80,10 @@ while IFS=$'\t' read -r id tier path integration_path; do
   [[ -x "${checkout}/install.sh" ]] && present="yes"
 
   selected="no"
-  is_in "${tier}" "${selected_tiers[@]}" && selected="yes"
+  if is_in "${tier}" "${selected_tiers[@]}" ||
+     { [[ "${#extra_nodes[@]}" -gt 0 ]] && is_in "${id}" "${extra_nodes[@]}"; }; then
+    selected="yes"
+  fi
 
   integration="-"
   if [[ -n "${integration_path}" && "${integration_path}" != "null" ]]; then

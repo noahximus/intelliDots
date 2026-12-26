@@ -19,28 +19,14 @@ mans() {
 
 #   showa: to remind yourself of an alias (given some part of it)
 #   ------------------------------------------------------------
-showa() { /usr/bin/grep --color=always -i -a1 $@ ~/Library/init/bash/aliases.bash | grep -v '^\s*$' | less -FSRXc; }
+showa() {
+  local dir="${ZDOTDIR:-$HOME/.config/zsh}"
+  local -a files=("$dir/.aliases")
+  [[ -f "$dir/.aliases.local" ]] && files+=("$dir/.aliases.local")
+  /usr/bin/grep --color=always -ih -A1 -- "$@" "${files[@]}" | less -FSRXc
+}
 
 zipf() { zip -r "$1".zip "$1"; } # zipf:         To create a ZIP archive of a folder
-
-#   cdf:  'Cd's to frontmost window of MacOS Finder
-#   ------------------------------------------------------
-cdf() {
-  currFolderPath=$(
-    /usr/bin/osascript <<EOT
-            tell application "Finder"
-                try
-            set currFolder to (folder of the front window as alias)
-                on error
-            set currFolder to (path to desktop folder as alias)
-                end try
-                POSIX path of currFolder
-            end tell
-EOT
-  )
-  echo "cd to \"$currFolderPath\""
-  cd "$currFolderPath"
-}
 
 #   extract:  Extract most know archives with one command
 #   ---------------------------------------------------------
@@ -197,10 +183,8 @@ function dataurl() {
 # Start an HTTP server from a directory, optionally specifying the port
 function server() {
   local port="${1:-8000}"
-  sleep 1 && open "http://localhost:${port}/" &
-  # Set the default Content-Type to `text/plain` instead of `application/octet-stream`
-  # And serve everything as UTF-8 (although not technically correct, this doesn’t break anything for binary files)
-  python -c $'import SimpleHTTPServer;\nmap = SimpleHTTPServer.SimpleHTTPRequestHandler.extensions_map;\nmap[""] = "text/plain";\nfor key, value in map.items():\n\tmap[key] = value + ";charset=UTF-8";\nSimpleHTTPServer.test();' "$port"
+  sleep 1 && open "http://127.0.0.1:${port}/" &
+  python3 -m http.server "$port" --bind 127.0.0.1
 }
 
 # Start a PHP server from a directory, optionally specifying the port

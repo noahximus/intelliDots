@@ -7,6 +7,7 @@
 
 brew "stow"    # Symlink manager used to install these dotfiles.
 brew "git"     # Version control.
+brew "git-lfs" # Required by the shared Git LFS filters.
 brew "yq"      # Reads features.yaml; install.sh needs it.
 brew "jq"      # Reads Homebrew JSON; install.sh needs it.
 

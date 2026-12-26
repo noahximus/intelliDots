@@ -1,7 +1,7 @@
 
 return {
     'L3MON4D3/LuaSnip',
-    requires = {
+    dependencies = {
         'rafamadriz/friendly-snippets',
     },
     config = function()

@@ -44,6 +44,7 @@ done
 
 if [[ "${dry_run}" == true ]]; then
   stow "${STOW_FLAGS[@]}" --simulate tmux || true
+  echo "Would install missing plugins declared in tmux.conf"
   if [[ -d "${TPM_DIR}/.git" ]]; then
     echo "Would fast-forward pull ${TPM_DIR} if clean"
   else
@@ -73,4 +74,8 @@ else
   git clone "${TPM_REPO}" "${TPM_DIR}"
 fi
 
-echo "tmux installed. Press prefix + I inside tmux to install plugins."
+# Give TPM an isolated server so installation leaves running sessions alone.
+plugin_tmp="$(mktemp -d /tmp/intellidots-tmux.XXXXXXXX)"
+trap 'rm -f "${plugin_tmp}/tmux-$(id -u)/default"; rmdir "${plugin_tmp}"/tmux-"$(id -u)" "${plugin_tmp}" 2>/dev/null || true' EXIT
+env -u TMUX TMUX_TMPDIR="${plugin_tmp}" "${TPM_DIR}/bin/install_plugins"
+echo "tmux and its configured plugins are installed."

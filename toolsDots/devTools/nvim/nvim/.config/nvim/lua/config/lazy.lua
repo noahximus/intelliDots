@@ -15,6 +15,8 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
+	-- The installer gives Lazy a writable copy so it cannot change tracked pins.
+	lockfile = vim.env.INTELLIDOTS_LAZY_LOCKFILE,
 	spec = {
 		-- add LazyVim and import its plugins
 		{ "LazyVim/LazyVim", import = "lazyvim.plugins" },
