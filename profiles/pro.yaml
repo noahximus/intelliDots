@@ -1,6 +1,6 @@
 # pro: the MacBook Pro -- a full development workstation.
 #
-# Every tier, like `everything`, plus the container runtime this machine
+# Every tier, like `everything`, plus the container runtimes this machine
 # actually uses. The difference between the two is deliberate: `everything`
 # means "every tier", a statement about the repository, while `pro` means
 # "this machine", a statement about how it is set up. Keep machine-specific
@@ -24,6 +24,8 @@ picks:
   # this is where the choice for this machine gets recorded. OrbStack is the
   # lighter of the two if that ever becomes worth switching for.
   - docker-desktop
+  # Apple Container has its own CLI and runs alongside Docker Desktop.
+  - container
 
 options:
   essentialDots:

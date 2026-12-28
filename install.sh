@@ -423,6 +423,10 @@ if [[ "${dry_run}" == true ]]; then
   echo "Would install $(grep -cE '^[[:space:]]*(brew|cask) ' "${MERGED_BREWFILE}") packages from the merged tier Brewfile:"
   sed -nE 's/^[[:space:]]*(brew|cask) "([^"]+)".*/  \1 \2/p' "${MERGED_BREWFILE}"
 else
+  # A Bundle pin alone would install today's version on a clean Mac.
+  if [[ "${#picks[@]}" -gt 0 ]] && is_in container "${picks[@]}"; then
+    "${ROOT_DIR}/essentialDots/scripts/restore-apple-container.sh"
+  fi
   trust_required_homebrew_taps
   "${ROOT_DIR}/essentialDots/scripts/install-brew-bundle.sh" "${MERGED_BREWFILE}"
 fi

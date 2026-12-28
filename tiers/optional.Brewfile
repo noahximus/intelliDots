@@ -1,4 +1,4 @@
-# optional: catalogued, never installed by a profile.
+# optional: catalogued, selected individually through picks.
 #
 # Every line here is commented out on purpose. No profile pulls this tier;
 # entries are installed one at a time by name:
@@ -14,6 +14,9 @@
 # Containers -- pick one; both provide the `docker` CLI and will conflict.
 # cask "docker-desktop" # Heavier; includes Kubernetes and the GUI dashboard.
 # cask "orbstack"       # Much lighter on RAM and battery; drop-in docker CLI.
+
+# Apple Container uses a separate CLI. The pro profile also picks this.
+# brew "container", pin: true
 
 # Launchers and clipboard -- overlapping; Raycast includes clipboard history.
 # cask "raycast" # Launcher + clipboard history + window management + snippets.

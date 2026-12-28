@@ -54,7 +54,7 @@ of machine:
 | `air-plus` | air, plus iTerm2 on its own | 4 | 34 |
 | `daily` (default) | adds dev-essentials | 7 | 53 |
 | `everything` | every tier but optional | 9 | 69 |
-| `pro` | everything, plus this workstation's container runtime | 9 | 70 |
+| `pro` | everything, plus Docker Desktop and Apple Container | 9 | 71 + TG Pro on Macs with fans |
 
 `air` is for a Mac you do not write code on: the desktop, the applications,
 and the AI assistants, with no language runtimes, editors, or build tooling.
@@ -68,6 +68,20 @@ right thing to test against; `pro` means "the MacBook Pro", a fact about one
 machine, and is where a per-machine choice like Docker Desktop over OrbStack
 gets recorded. Add machines as their own profiles rather than bending a tier
 to fit one of them.
+
+### Apple Container on the MacBook Pro
+
+Run `./bootstrap.sh --profile pro` on a fresh Mac. The `container` pick
+keeps Docker Desktop in place and installs Apple Container 1.8.0 through
+Homebrew. It pins the formula, prepares the recommended ARM64 kernel and
+VM init image, and caches Python 3.14.11 slim (Trixie) by manifest digest.
+It leaves startup on demand. Run `container system start` when needed.
+
+For just this runtime, use `./essentialDots/scripts/restore-apple-container.sh`.
+The helper preserves existing installations of other versions and stops
+with a message if it finds one. If Homebrew has moved on, it checks the
+original Homebrew bottle against the recorded SHA-256 before installing it.
+Review the bottle and image digests in the helper when changing versions.
 
 ### One-file fresh-Mac bootstrap
 
