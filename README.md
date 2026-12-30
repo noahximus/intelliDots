@@ -111,6 +111,13 @@ chmod +x "$HOME/Downloads/bootstrap.sh"
 ./bootstrap.sh --root "$HOME/Developer/myConfigs"   # override the default root
 ```
 
+## Window managers
+
+AeroSpace stays enabled at login. The `local` Stow package provides `wm status`,
+`wm use spaceman` and `wm use aerospace`. On Apple silicon, add
+`--pick anomaly-spaceman` to a normal install to include the alternative.
+See [switching and recovery](essentialDots/spaceman/README.md) for first-run setup.
+
 ## Tiers and profiles
 
 A **tier** is a set of packages and the nodes that go with them. Most sit on

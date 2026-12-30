@@ -1,0 +1,140 @@
+# intelliDots starter for Anomaly Spaceman. wm copies it only if config.toml is absent.
+version = 1
+
+[settings]
+layout = "columns"
+hud_style = "layouts"
+trackpad_swipe = false  # Leave existing macOS gestures alone.
+workspace_order = [1, 2, 3, 4, 5, 6, 7, 8, 9, "B", "E", "M", "N", "P", "S", "T", "V", 10]
+
+[settings.gaps]
+inner = 15
+outer = 15
+
+[shortcuts.bindings]
+# Preserve the tile-axis shortcut. Don't claim Shift+B or Shift+V for other actions.
+"alt+shift+space" = "layout"
+"alt+ctrl+space" = "float"
+"alt+ctrl+b" = "balance"
+"alt+0" = "none"
+"alt+shift+0" = "none"
+
+# E and V are manual destinations. The remaining named workspaces use routes.
+[[workspaces]]
+workspace = "E"
+monitor = "main"
+
+[[workspaces]]
+workspace = "V"
+monitor = "main"
+
+# Route subsequent windows too, matching AeroSpace on-window-detected.
+
+[[rules]]
+bundle_id = "com.apple.Safari"
+action = "route"
+workspace = "B"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.google.Chrome"
+action = "route"
+workspace = "B"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.apple.MobileSMS"
+action = "route"
+workspace = "M"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.apple.mail"
+action = "route"
+workspace = "M"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.facebook.archon"
+action = "route"
+workspace = "M"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.hnc.Discord"
+action = "route"
+workspace = "M"
+windows = "all"
+
+[[rules]]
+bundle_id = "net.whatsapp.WhatsApp"
+action = "route"
+workspace = "M"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.apple.Notes"
+action = "route"
+workspace = "N"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.apple.TextEdit"
+action = "route"
+workspace = "N"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.openai.chat"
+action = "route"
+workspace = "N"
+windows = "all"
+
+# Current ChatGPT desktop bundle, alongside the older com.openai.chat ID.
+[[rules]]
+bundle_id = "com.openai.codex"
+action = "route"
+workspace = "N"
+windows = "all"
+
+[[rules]]
+bundle_id = "md.obsidian"
+action = "route"
+workspace = "N"
+windows = "all"
+
+[[rules]]
+bundle_id = "org.python.python"
+action = "route"
+workspace = "P"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.apple.AppStore"
+action = "route"
+workspace = "S"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.apple.systempreferences"
+action = "route"
+workspace = "S"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.github.wez.wezterm"
+action = "route"
+workspace = "T"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.googlecode.iterm2"
+action = "route"
+workspace = "T"
+windows = "all"
+
+[[rules]]
+bundle_id = "com.microsoft.VSCode"
+action = "route"
+workspace = "T"
+windows = "all"

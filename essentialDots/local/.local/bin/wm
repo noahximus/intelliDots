@@ -1,0 +1,242 @@
+#!/usr/bin/python3
+"""Switch the current Mac session. AeroSpace remains the login manager."""
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+
+HOME = Path.home()
+STATE = HOME / "Library/Application Support/Spaceman"
+CONFIG = STATE / "config.toml"
+STARTER = Path(__file__).resolve().parents[3] / "spaceman/config.toml"
+APP = Path("/Applications/Spaceman.app")
+SM = APP / "Contents/MacOS/spaceman"
+AERO = Path("/Applications/AeroSpace.app")
+LOCK = HOME / ".local/state/intelliDots/wm.lock"
+
+
+class SwitchError(Exception):
+    pass
+
+
+def run(*args, check=True):
+    try:
+        result = subprocess.run(args, capture_output=True, text=True, timeout=6)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise SwitchError(str(exc)) from exc
+    if check and result.returncode:
+        detail = result.stderr.strip() or result.stdout.strip() or "command failed"
+        raise SwitchError(f"{Path(args[0]).name}: {detail}")
+    return result
+
+
+def running(name):
+    result = run("/usr/bin/pgrep", "-x", "-U", str(os.getuid()), name, check=False)
+    if result.returncode not in (0, 1) or result.stderr:
+        raise SwitchError(f"Cannot check {name} processes: {result.stderr.strip()}")
+    return result.returncode == 0
+
+
+def aero_state():
+    if not running("AeroSpace"):
+        return "stopped" if AERO.exists() else "not installed"
+    result = run("aerospace", "true", check=False)
+    if result.returncode == 0:
+        return "active"
+    if "server is disabled" in result.stderr.lower():
+        return "disabled"
+    raise SwitchError("AeroSpace is running but its state is unknown. Check its menu bar.")
+
+
+def ctl(action):
+    return run(SM, "ctl", action).stdout
+
+
+def snapshot(action="status"):
+    data = json.loads(ctl(action))
+    if not isinstance(data, dict):
+        raise SwitchError("Unexpected Spaceman response")
+    return data
+
+
+def sm_state():
+    if not running("spaceman-agent"):
+        return "stopped" if SM.is_file() else "not installed"
+    status = snapshot()
+    mode = status.get("mode")
+    if mode == "automatic":
+        return "active"
+    if mode == "paused" and status.get("busy") is False:
+        return "paused"
+    if mode in ("paused", "restoring", "quitting", "restarting"):
+        return "busy"
+    raise SwitchError(f"Unknown Spaceman mode: {mode!r}")
+
+
+def wait_for(predicate, seconds, message):
+    deadline = time.monotonic() + seconds
+    while not predicate():
+        if time.monotonic() >= deadline:
+            raise SwitchError(message)
+        time.sleep(0.35)
+
+
+def check_config():
+    if not SM.is_file():
+        raise SwitchError("Install Anomaly Spaceman with: brew install --cask anomaly-spaceman")
+    if not CONFIG.exists():
+        run(SM, "config-check", STARTER)
+        STATE.mkdir(parents=True, exist_ok=True)
+        # Settings rewrites this file atomically. Never stow over user edits.
+        with STARTER.open("rb") as source, CONFIG.open("xb") as dest:
+            shutil.copyfileobj(source, dest)
+        print(f"Created {CONFIG}")
+    run(SM, "config-check", CONFIG)
+
+
+def keep_aero_login():
+    # The first-run Arrange screen can preselect Launch at Login.
+    def login():
+        return snapshot("settings").get("launch_at_login")
+
+    state = login()
+    if state == "disabled":
+        return
+    if state == "enabled":
+        print("Turning off Spaceman Launch at Login to keep AeroSpace the default.")
+        ctl("toggle-launch-at-login")
+        wait_for(lambda: login() == "disabled", 6, "Check Spaceman Launch at Login in Settings.")
+    else:
+        print("Warning: verify Spaceman Launch at Login is off in Settings.", file=sys.stderr)
+
+
+def stop_spaceman():
+    if running("spaceman-agent"):
+        ctl("pause")
+        wait_for(lambda: sm_state() == "paused", 30,
+                 "Spaceman has not restored its windows. Check all Spaces and retry.")
+        keep_aero_login()
+        ctl("quit")
+        wait_for(lambda: not running("spaceman-agent"), 20, "Spaceman has not quit.")
+    # A crashed agent can leave windows off screen, even with no process.
+    parked = STATE / "parked-windows.json"
+    if parked.exists() and json.loads(parked.read_text()) != []:
+        raise SwitchError("Spaceman still has parked windows. Recover them in Spaceman first.")
+
+
+def use_aerospace():
+    if not shutil.which("aerospace") or not AERO.exists():
+        raise SwitchError("AeroSpace and its CLI are required. Check the mac-essentials install.")
+    aero_state()  # Refuse to stop Spaceman if a running AeroSpace is unreachable.
+    stop_spaceman()
+    before = aero_state()
+    if before == "stopped":
+        run("/usr/bin/open", AERO)
+        wait_for(lambda: running("AeroSpace") and
+                 run("aerospace", "true", check=False).returncode == 0,
+                 15, "Check AeroSpace startup and Accessibility access.")
+    elif before == "disabled":
+        run("aerospace", "enable", "on")
+    if aero_state() != "active":
+        raise SwitchError("Could not confirm AeroSpace is enabled.")
+
+
+def start_spaceman():
+    if not running("spaceman-agent"):
+        print("Starting Spaceman. If prompted, grant Accessibility access and finish setup.\n"
+              "Leave Launch at Login off. Press Ctrl-C to cancel.", flush=True)
+        run("/usr/bin/open", APP)
+        wait_for(lambda: running("spaceman-agent") and
+                 run(SM, "ctl", "status", check=False).returncode == 0,
+                 20, "Spaceman did not start.")
+    if sm_state() != "active":
+        settings = snapshot("settings")
+        if settings.get("accessibility") is True and sm_state() == "paused":
+            ctl("resume")
+        else:
+            print("Waiting for Spaceman setup. Choose Arrange & start or Skip.", flush=True)
+
+        def ready():
+            state = sm_state()
+            if state in ("stopped", "not installed"):
+                raise SwitchError("Spaceman exited before tiling started.")
+            return state == "active"
+
+        wait_for(ready, 180, "Spaceman setup did not finish.")
+    keep_aero_login()
+
+
+def use_spaceman():
+    check_config()
+    previous = aero_state()
+    already_active = sm_state() == "active"
+    try:
+        if previous == "active":
+            run("aerospace", "enable", "off")
+        if aero_state() not in ("disabled", "stopped", "not installed"):
+            raise SwitchError("AeroSpace is still active.")
+        start_spaceman()
+        if sm_state() != "active":
+            raise SwitchError("Spaceman is not tiling.")
+    except (SwitchError, OSError, ValueError, KeyboardInterrupt):
+        if previous == "active" and not already_active:
+            print("Switch interrupted. Checking window recovery before restoring AeroSpace.",
+                  file=sys.stderr)
+            use_aerospace()
+        raise
+
+
+def show_status():
+    print("intelliDots default: AeroSpace")
+    states = []
+    for name, probe in (("AeroSpace", aero_state), ("Spaceman", sm_state)):
+        try:
+            state = probe()
+            print(f"{name}: {state}")
+        except (SwitchError, ValueError, OSError) as exc:
+            print(f"{name}: unknown ({exc})")
+            state = "unknown"
+        states.append(state)
+    if states.count("active") == 2:
+        raise SwitchError("Both managers are active. Choose one with wm use.")
+    if "unknown" in states:
+        raise SwitchError("Could not verify both managers.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("status", help="show live manager states without changing them")
+    use = commands.add_parser("use", help="switch for this session")
+    use.add_argument("manager", choices=("aerospace", "spaceman"))
+    args = parser.parse_args()
+    if os.getenv("SPACEMAN_CONFIG") or os.getenv("SPACEMAN_APPLICATION_SUPPORT"):
+        raise SwitchError("Unset Spaceman path overrides so the GUI and CLI use the same files.")
+    if args.command == "status":
+        show_status()
+        return
+    LOCK.parent.mkdir(parents=True, exist_ok=True)
+    with LOCK.open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise SwitchError("Another wm switch is in progress.") from None
+        if args.manager == "aerospace":
+            use_aerospace()
+        else:
+            use_spaceman()
+        show_status()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit("wm: interrupted. Check wm status.")
+    except (SwitchError, OSError, ValueError) as error:
+        sys.exit(f"wm: {error}")

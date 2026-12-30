@@ -49,6 +49,9 @@
 # cask "slack" # Team chat and messaging.
 # cask "zoom"  # Video meetings.
 
+# Alternative to AeroSpace on Apple silicon. The bare "spaceman" cask is unrelated.
+# cask "anomaly-spaceman" # Session only, via wm use spaceman.
+
 # Mac utilities
 # cask "keka" # Archives beyond zip: rar, 7z, split and encrypted.
 # brew "mas"  # Mac App Store CLI. Enables `mas "App", id: N` lines in a

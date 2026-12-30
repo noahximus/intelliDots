@@ -10,7 +10,7 @@ This component owns:
 
 - Zsh and Powerlevel10k shell configuration
 - Git configuration and global ignore rules
-- AeroSpace, borders, and btop configuration
+- AeroSpace, borders, btop and the [optional Spaceman switcher](spaceman/README.md)
 - Python/IPython configuration
 - general scripts under `~/.local/bin`
 - shared macOS defaults and bootstrap helpers
