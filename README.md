@@ -22,6 +22,7 @@ intelliDots/
       superfile/           # Superfile terminal file manager and themes
     aiTools/
       aiApps/              # ChatGPT, Claude, Claude Code desktop apps
+      Cauldron/            # cauldron start, stop and status
       reaLLM/              # independent gateway and login agent
       localLLM/            # llama.cpp runtime, models, wrapper
       opencode/            # OpenCode and optional local-model bridge
@@ -136,6 +137,8 @@ separate concern rather than a depth:
 | `ai-essentials` | Claude, Claude Code, ChatGPT, OpenCode |
 | `ai-extras` | Standalone AI tooling nothing here depends on: LM Studio |
 | `ai-local` | reaLLM, localLLM and llama.cpp |
+
+[Cauldron](toolsDots/aiTools/Cauldron/README.md) provides `cauldron start`, `cauldron stop` and `cauldron status` from any directory.
 
 [reaLLM](toolsDots/aiTools/reaLLM/README.md) starts at login on port 8091.
 Install just its configuration with

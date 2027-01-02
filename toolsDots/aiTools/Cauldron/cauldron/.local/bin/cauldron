@@ -1,0 +1,123 @@
+#!/opt/homebrew/bin/python3 -I
+"""Control one local Cauldron checkout. Never signal by port alone."""
+import fcntl
+import http.client
+import os
+from pathlib import Path
+import signal
+import subprocess
+import sys
+import time
+
+os.umask(0o077)
+os.environ["PATH"] = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:" + os.environ.get("PATH", "")
+root = Path(os.environ.get("CAULDRON_CHECKOUT", Path.home() / "Developer/myWorkSpace/Cauldron")).expanduser().resolve()
+port = int(os.environ.get("CAULDRON_PORT", "47183"))
+if not 1024 <= port <= 65535:
+    sys.exit("Invalid CAULDRON_PORT")
+address = f"127.0.0.1:{port}"
+folder = Path.home() / "Library/Application Support/Cauldron"
+log = folder / f"server-{port}.log"
+
+
+def output(*args):
+    return subprocess.run(args, capture_output=True, text=True, timeout=4).stdout.strip()
+
+
+def listener():
+    pid = output("/usr/sbin/lsof", "-nP", "-t", "-iTCP@" + address, "-sTCP:LISTEN")
+    if not pid.isdecimal():
+        return None
+    cwd = output("/usr/sbin/lsof", "-a", "-p", pid, "-d", "cwd", "-Fn")
+    if "n" + str(root) not in cwd.splitlines():
+        return None
+    command = output("/bin/ps", "-p", pid, "-o", "command=")
+    for script in ("server.mjs", str(root / "server.mjs")):
+        for suffix in ("", " --open"):
+            executable = command.removesuffix(" " + script + suffix)
+            if executable != command and Path(executable).name == "node":
+                return int(pid)
+    return None
+
+
+def state():
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
+    try:
+        conn.request("GET", "/health")
+        response = conn.getresponse()
+        if response.status == 200 and response.read(64) == b"Cauldron-v1":
+            return listener() or "unverified"
+    except ConnectionRefusedError:
+        return "stopped"
+    except (OSError, http.client.HTTPException):
+        pass
+    finally:
+        conn.close()
+    return "unverified"
+
+
+def main(action):
+    current = state()
+    if current == "unverified":
+        sys.exit(f"Cannot verify Cauldron at {address}. No process changed.")
+    if action == "stop":
+        if current == "stopped":
+            print("Cauldron already stopped.")
+            return 0
+        if listener() != current:
+            sys.exit("Listener changed. Stop cancelled.")
+        os.kill(current, signal.SIGTERM)
+        for _ in range(80):
+            try:
+                os.kill(current, 0)
+            except ProcessLookupError:
+                if state() == "stopped":
+                    print("Cauldron stopped.")
+                    return 0
+                break
+            time.sleep(.1)
+        sys.exit("Could not confirm shutdown. Check cauldron status.")
+    if current == "stopped":
+        if action == "status":
+            print(f"Cauldron stopped on {address}.")
+            return 1
+        if not (root / "server.mjs").is_file():
+            sys.exit(f"Missing Cauldron checkout at {root}. Set CAULDRON_CHECKOUT.")
+        env = dict(os.environ, PORT=str(port))
+        if port != 47183 and not env.get("CAULDRON_DATA"):
+            sys.exit("Set CAULDRON_DATA to a separate directory for a test port.")
+        if "file:../Crucible" in (root / "package.json").read_text():
+            sibling = root.parent / "Crucible"
+            if not (sibling / "package.json").is_file():
+                sys.exit("Place Crucible next to the Cauldron checkout.")
+            if (root / "node_modules/crucible").resolve() != sibling.resolve():
+                subprocess.run(["npm", "install", "--offline", "--no-audit", "--no-fund",
+                                "--ignore-scripts", "--install-links=false"], cwd=root, check=True)
+        with log.open("ab") as stream:
+            child = subprocess.Popen(["node", "server.mjs"], cwd=root, env=env,
+                                     stdin=subprocess.DEVNULL, stdout=stream, stderr=stream,
+                                     start_new_session=True)
+        for _ in range(120):
+            if child.poll() is not None:
+                sys.exit(f"Startup failed. See {log}")
+            current = state()
+            if current == child.pid:
+                break
+            time.sleep(.1)
+        else:
+            child.terminate()
+            sys.exit(f"Startup timed out. See {log}")
+    print(f"Cauldron running at http://{address} (PID {current})")
+    return 0
+
+
+if len(sys.argv) != 2 or sys.argv[1] not in ("start", "stop", "status"):
+    print("Usage: cauldron start|stop|status")
+    sys.exit(0 if sys.argv[1:] in (["--help"], ["-h"]) else 2)
+try:
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with (folder / f"control-{port}.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        sys.exit(main(sys.argv[1]))
+except (OSError, subprocess.SubprocessError) as exc:
+    sys.exit(f"Cauldron control failed: {exc}")

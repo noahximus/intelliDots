@@ -72,6 +72,10 @@ nodes:
     tier: ai-essentials
     path: toolsDots/aiTools/aiApps
 
+  - id: toolsDots.aiTools.Cauldron
+    tier: ai-local
+    path: toolsDots/aiTools/Cauldron
+
   - id: toolsDots.aiTools.reaLLM
     tier: ai-local
     path: toolsDots/aiTools/reaLLM
