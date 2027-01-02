@@ -31,6 +31,8 @@ options:
   essentialDots:
     macos-defaults: true
     pipx: true
+  toolsDots.aiTools.reaLLM:
+    with-reallm: true
   toolsDots.aiTools.localLLM:
     with-local-llm: true
     # Still opt-in even here: ~14GB of weights, macOS 26, Xcode 26. Force it

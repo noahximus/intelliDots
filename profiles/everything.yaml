@@ -20,6 +20,8 @@ options:
   essentialDots:
     macos-defaults: true
     pipx: true
+  toolsDots.aiTools.reaLLM:
+    with-reallm: true
   toolsDots.aiTools.localLLM:
     # Still not TurboFieldfare: ~14GB of weights, and it needs macOS 26 plus
     # Xcode 26. Even "everything" leaves that to --with-turbo-fieldfare.

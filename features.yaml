@@ -72,6 +72,12 @@ nodes:
     tier: ai-essentials
     path: toolsDots/aiTools/aiApps
 
+  - id: toolsDots.aiTools.reaLLM
+    tier: ai-local
+    path: toolsDots/aiTools/reaLLM
+    options:
+      with-reallm: true
+
   - id: toolsDots.aiTools.localLLM
     tier: ai-local
     path: toolsDots/aiTools/localLLM

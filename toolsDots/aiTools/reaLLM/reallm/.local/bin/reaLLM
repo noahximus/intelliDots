@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+project=${REALLM_CHECKOUT:-"$HOME/Developer/myWorkSpace/reaLLM"}
+if [ -x "$project/reaLLM" ] && [ -f "$project/router/serve.mjs" ]; then
+  exec "$project/reaLLM" "$@"
+fi
+router="$HOME/.local/share/reallm/router"
+case "${1:-}" in
+  start|stop|status) exec python3 -IB "$router/service.py" "$1" ;;
+  serve) exec node "$router/serve.mjs" ;;
+  knowledge) shift; exec node "$router/admin.mjs" "$@" ;;
+  *) echo "Usage: reaLLM start|stop|status|serve|knowledge" >&2; exit 2 ;;
+esac

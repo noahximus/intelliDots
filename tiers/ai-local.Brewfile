@@ -18,3 +18,7 @@
 # authenticated or gated downloads. The node says so when it skips.
 
 brew "llama.cpp" # Local model runtime; backs the local-llm wrapper.
+
+# reaLLM gateway and local selection. Stow comes from core.
+brew "node"   # JavaScript runtime used by command-line development workflows.
+brew "python"

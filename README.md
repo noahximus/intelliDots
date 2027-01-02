@@ -22,6 +22,7 @@ intelliDots/
       superfile/           # Superfile terminal file manager and themes
     aiTools/
       aiApps/              # ChatGPT, Claude, Claude Code desktop apps
+      reaLLM/              # independent gateway and login agent
       localLLM/            # llama.cpp runtime, models, wrapper
       opencode/            # OpenCode and optional local-model bridge
 ```
@@ -134,15 +135,14 @@ separate concern rather than a depth:
 | `dev-extras` | Database and API clients, CLI analysis tools |
 | `ai-essentials` | Claude, Claude Code, ChatGPT, OpenCode |
 | `ai-extras` | Standalone AI tooling nothing here depends on: LM Studio |
-| `ai-local` | The integrated local stack: llama.cpp and the localLLM node |
+| `ai-local` | reaLLM, localLLM and llama.cpp |
 
-`ai-local` and `ai-extras` are split on integration, not on where the model
-runs. `ai-local` is the stack this repository builds on: `llama.cpp`, plus a
-node that stows the `local-llm` wrapper, writes two (disabled) LaunchAgents,
-and enables the CodeCompanion Neovim integration pointed at it. Taking that
-tier is a commitment to a running service. `ai-extras` is AI tooling that
-stands alone -- useful on its own terms, but nothing here depends on it and
-nothing breaks when it is absent.
+[reaLLM](toolsDots/aiTools/reaLLM/README.md) starts at login on port 8091.
+Install just its configuration with
+`./toolsDots/aiTools/reaLLM/install.sh --with-reallm --no-brew`
+when dependencies are already present. The separate localLLM component installs
+three on-demand agents and its own CodeCompanion integration. Its services
+are optional for reaLLM.
 
 ```yaml
 # the integrated local stack, no standalone extras
@@ -152,7 +152,7 @@ tiers: [core, mac-essentials, dev-essentials, ai-essentials, ai-local]
 tiers: [core, mac-essentials, dev-essentials, ai-essentials, ai-extras]
 ```
 
-Only `llama.cpp` is in `ai-local`, because only `llama.cpp` is wired in.
+`ai-local` includes llama.cpp, Node.js and Python for the local gateway.
 `ollama-app` overlaps it and runs a background daemon besides, so it is
 catalogued in `optional` -- `./install.sh --pick ollama-app`.
 
@@ -255,10 +255,10 @@ Nodes install in the order they appear in `features.yaml`. `--only` and
 ```bash
 ./install.sh --skip toolsDots.devTools.vsCode
 
-# localLLM is ai-extras, so daily does not select it; name a profile that
+# localLLM is ai-local, so daily does not select it; name a profile that
 # does, or select the tier directly.
 ./install.sh --profile everything --only toolsDots.aiTools.localLLM
-./install.sh --tier ai-extras --only toolsDots.aiTools.localLLM --with-turbo-fieldfare
+./install.sh --tier ai-local --only toolsDots.aiTools.localLLM --with-turbo-fieldfare
 ```
 
 ## The optional tier
